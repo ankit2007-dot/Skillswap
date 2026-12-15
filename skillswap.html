@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SkillSwap – Peer Skill Exchange</title>
+<meta name="claude:search" content="SkillSwap is a peer skill exchange where students teach and learn using time credits instead of money. Browse a marketplace of skill offers, manage a credit wallet and ledger, book and cancel sessions, and use a mentor desk. Card-based tutoring marketplace, similar to a time bank.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#596077;--bd:#d9deea;--ac:#4338ca;--act:#fff;--ok:#0f7b45;--okb:#e1f6ea;--er:#b42318;--erb:#fde8e6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141c;--card:#1c202c;--tx:#eceff7;--mu:#a6aec6;--bd:#2f3547;--ac:#9a95ff;--act:#10121a;--ok:#5fd699;--okb:#12301f;--er:#ff958b;--erb:#3a1714;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12141c;--card:#1c202c;--tx:#eceff7;--mu:#a6aec6;--bd:#2f3547;--ac:#9a95ff;--act:#10121a;--ok:#5fd699;--okb:#12301f;--er:#ff958b;--erb:#3a1714;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
+.brand{font-weight:800;font-size:1.3rem;color:var(--ac)}.brand small{display:block;font-weight:400;font-size:.75rem;color:var(--mu)}
+.roll{border:2px solid var(--ac);border-radius:10px;padding:4px 10px;font-size:.95rem}
+.chip{background:var(--okb);color:var(--ok);padding:4px 12px;border-radius:99px;font-weight:700}
+nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:99px;cursor:pointer;white-space:nowrap;font:inherit}
+nav button.on{background:var(--ac);color:var(--act);border-color:var(--ac)}
+main{max-width:1100px;margin:0 auto;padding:8px 16px 40px}h1{margin:.3em 0}h2{margin:.2em 0 .5em}h3{margin:.3em 0}
+.mu{color:var(--mu);margin:.2em 0}label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600}
+input,select{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);min-width:0}
+.filters,.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.list{display:flex;flex-direction:column;gap:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:1px 10px;font-size:.78rem}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.cost{font-weight:800;color:var(--ac)}.bad{color:var(--er);font-weight:700}
+.btn{border:0;background:var(--ac);color:var(--act);padding:9px 14px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn.warn{background:var(--er);color:#fff}.btn.dim{background:var(--bd);color:var(--mu)}
+.ghost{background:none;border:1px solid var(--bd);color:var(--tx);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit}
+.star{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;padding:3px 8px;cursor:pointer;margin-left:4px}
+.st{padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:700;background:var(--bg)}.st.Booked{color:var(--ac)}.st.Completed{color:var(--ok);background:var(--okb)}.st.Cancelled{color:var(--er);background:var(--erb)}
+.empty{grid-column:1/-1;text-align:center;padding:30px;border:2px dashed var(--bd);border-radius:12px;color:var(--mu)}
+.bal{font-size:2.4rem;font-weight:800;color:var(--ac)}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd)}.pos{color:var(--ok);font-weight:700}.neg{color:var(--er);font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.dlg{background:var(--card);border-radius:14px;padding:18px;max-width:480px;width:100%;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.slots{display:flex;flex-direction:column;gap:6px}.slot{text-align:left;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:10px;font:inherit;cursor:pointer}
+.slot.sel{border:2px solid var(--ac);background:var(--bg)}.slot.tk{color:var(--mu);text-decoration:line-through}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.big{font-size:1.5rem;color:var(--ac)}
+#toasts{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;align-items:center;z-index:100;pointer-events:none}
+.toast{max-width:560px;width:100%;padding:12px 14px;border-radius:10px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.25)}.toast.ok{background:var(--ok);color:#fff}.toast.er{background:var(--er);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:4px 10px;cursor:pointer}
+</style></head><body>
+<div id="app"></div><div id="modal"></div><div id="toasts" role="status" aria-live="polite"></div>
+<script>
+const START=10,H=36e5,KEY="skillswap_v1",CATS=["Programming","Music","Design","Languages","Academics","Productivity"],LEVELS=["Beginner","Intermediate","Advanced"];
+const MEM=[["u1","Aarav Mehta"],["u2","Priya Nair"],["u3","Rohan Das"],["u4","Meera Iyer"],["u5","Kabir Khan"],["u6","Neha Verma"]];
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nm=id=>(MEM.find(m=>m[0]===id)||[0,"Unknown"])[1];
+const fmt=t=>new Date(t).toLocaleString([],{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+const err=m=>({ok:false,msg:m}),good=m=>({ok:true,msg:m});
+let S,mstore=null,ui={q:"",cat:"All",lvl:"All",sort:"none",view:"market"},draft=[],bm=null,pick=null;
+/* ---------- data ---------- */
+function seed(roll){
+ const N=Date.now(),R=h=>Math.round((N+h*H)/3e5)*3e5,P=[1.25,3,6,24,27,48,53,72,98,120,144,160];
+ const D=[["Python Basics for Beginners",1,0,0,60,3,[5,4,5]],["JavaScript Async Deep Dive",1,0,2,60,5,[5,5,4]],["Beginner Guitar Chords",2,1,0,30,2,[4,4,5]],["Music Theory Essentials",2,1,1,60,4,[4,5]],["Figma UI Crash Course",3,2,0,60,3,[5,4]],["Logo Design in Illustrator",3,2,1,60,4,[4,4,3]],["Conversational Spanish",4,3,0,30,1,[5,5,5]],["French Pronunciation Clinic",4,3,1,30,2,[4,3,4]],["Calculus Problem Solving",5,4,1,60,4,[5,4,4]],["Statistics Exam Prep",5,4,2,60,5,[4,5]],["Excel Formulas Made Easy",0,5,0,30,1,[4,5,4]],["Public Speaking Confidence",0,5,1,60,3,[5,4]],["Photography Basics",4,2,0,30,2,[5,4]]];
+ const O=D.map((d,i)=>({id:"o"+i,title:d[0],mentor:MEM[d[1]][0],cat:CATS[d[2]],level:LEVELS[d[3]],dur:d[4],cost:d[5],ratings:d[6],slots:i===12?[{id:"o12s0",t:R(24)}]:[0,1,2,3].map(k=>({id:`o${i}s${k}`,t:R(P[(i*5+k*3)%12])}))}));
+ O[0].slots.push({id:"o0p",t:R(-3)});O[4].slots.push({id:"o4p",t:R(-2)});O[6].slots.push({id:"o6p",t:R(-30)});
+ const L=[],B=[];let q=1001;
+ const rb=(oi,sid,lr,st,at)=>{const o=O[oi],s=o.slots.find(x=>x.id===sid),id="BK-"+q++;
+  B.push({id,offer:o.id,slot:sid,learner:lr,mentor:o.mentor,title:o.title,t:s.t,dur:o.dur,cost:o.cost,status:st,rating:null,at});
+  L.push({id:"L"+L.length,m:lr,type:"booking",amt:-o.cost,ts:at,bk:id,desc:o.title});
+  if(st==="Completed")L.push({id:"L"+L.length,m:o.mentor,type:"earning",amt:o.cost,ts:s.t+o.dur*6e4,bk:id,desc:o.title});};
+ rb(0,"o0p","u1","Booked",N-26*H);rb(4,"o4p","u3","Booked",N-20*H);rb(6,"o6p","u1","Completed",N-50*H);rb(12,"o12s0","u6","Booked",N-5*H);
+ return{me:"u1",roll:roll||"",seq:q,offers:O,bookings:B,ledger:L};
+}
+function load(){try{const r=localStorage.getItem(KEY)||mstore,s=r&&JSON.parse(r);if(s&&s.offers&&s.bookings&&s.ledger&&s.me)return s}catch(e){}return seed("")}
+function save(){const j=JSON.stringify(S);mstore=j;try{localStorage.setItem(KEY,j)}catch(e){}}
+/* ---------- business rules (single place) ---------- */
+const bal=m=>START+S.ledger.filter(l=>l.m===m).reduce((a,l)=>a+l.amt,0);
+const taken=sid=>S.bookings.some(b=>b.slot===sid&&b.status!=="Cancelled");
+const openSlots=o=>o.slots.filter(s=>s.t>Date.now()&&!taken(s.id));
+const avg=o=>o.ratings.length?o.ratings.reduce((a,b)=>a+b,0)/o.ratings.length:0;
+const rt=o=>o.ratings.length?`${avg(o).toFixed(1)} (${o.ratings.length})`:"New";
+const offer=id=>S.offers.find(o=>o.id===id),bk=id=>S.bookings.find(b=>b.id===id);
+const led=(m,type,amt,b)=>S.ledger.push({id:"L"+(S.ledger.length+1),m,type,amt,ts:Date.now(),bk:b.id,desc:b.title});
+function book(oid,sid,me){
+ const o=offer(oid),s=o&&o.slots.find(x=>x.id===sid);
+ if(!o||!s)return err("Offer or time slot not found.");
+ if(o.mentor===me)return err("You can’t book your own offer.");
+ if(s.t<=Date.now())return err("This slot is in the past and can’t be booked.");
+ if(taken(sid))return err("Slot unavailable: another learner has already booked it.");
+ const act=S.bookings.filter(b=>b.learner===me&&b.status==="Booked");
+ if(act.length>=3)return err("Booking limit reached: you already have 3 active bookings.");
+ const end=s.t+o.dur*6e4,c=act.find(b=>s.t<b.t+b.dur*6e4&&b.t<end);
+ if(c)return err(`Time clash: you already have “${c.title}” (${c.id}) at ${fmt(c.t)}.`);
+ if(bal(me)<o.cost)return err(`Not enough credits: this costs ${o.cost} but you have ${bal(me)}.`);
+ const b={id:"BK-"+S.seq++,offer:o.id,slot:sid,learner:me,mentor:o.mentor,title:o.title,t:s.t,dur:o.dur,cost:o.cost,status:"Booked",rating:null,at:Date.now()};
+ S.bookings.push(b);led(me,"booking",-o.cost,b);save();return{ok:true,b,msg:`Booked! ID ${b.id}. ${o.cost} credits deducted.`};
+}
+function cancel(id,me){
+ const b=bk(id);
+ if(!b||b.learner!==me)return err("Booking not found for this member.");
+ if(b.status!=="Booked")return err(`Only Booked sessions can be cancelled. This one is ${b.status}.`);
+ const full=b.t-Date.now()>=2*H,ref=full?b.cost:Math.floor(b.cost/2);
+ b.status="Cancelled";led(me,"refund",ref,b);save();
+ return good(`${b.id} cancelled. ${full?"Full refund":"50% refund (rounded down)"}: ${ref} credit${ref===1?"":"s"} returned. The slot is open again.`);
+}
+function complete(id,me){
+ const b=bk(id);
+ if(!b||b.mentor!==me)return err("Only the mentor of this session can complete it.");
+ if(b.status==="Cancelled")return err("A cancelled session can’t be marked as completed.");
+ if(b.status==="Completed")return err("This session is already completed.");
+ if(Date.now()<b.t)return err(`Too early: this session starts ${fmt(b.t)}. It can be completed only after it starts.`);
+ b.status="Completed";led(me,"earning",b.cost,b);save();return good(`${b.id} completed. ${b.cost} credits added to your wallet.`);
+}
+function rate(id,me,n){
+ const b=bk(id);
+ if(!b||b.learner!==me)return err("Booking not found for this member.");
+ if(b.status!=="Completed")return err("You can rate only completed sessions.");
+ if(b.rating!=null)return err("You have already rated this session. Only one rating is allowed.");
+ if(!Number.isInteger(n)||n<1||n>5)return err("Rating must be a whole number from 1 to 5.");
+ b.rating=n;const o=offer(b.offer);o.ratings.push(n);save();return good(`Thanks! You rated it ${n}★. Offer average is now ${avg(o).toFixed(1)}.`);
+}
+function createOffer(me,f){
+ const t=(f.title||"").trim();
+ if(t.length<3||t.length>60)return err("Title is required (3–60 characters).");
+ if(!CATS.includes(f.cat))return err("Choose a valid category.");
+ if(!LEVELS.includes(f.level))return err("Choose a valid level.");
+ if(![30,60].includes(f.dur))return err("Duration must be 30 or 60 minutes.");
+ if(!Number.isInteger(f.cost)||f.cost<1||f.cost>5)return err("Credit cost must be a whole number from 1 to 5.");
+ if(!f.slots.length)return err("Add at least one time slot.");
+ if(f.slots.some(s=>s<=Date.now()))return err("All time slots must be in the future.");
+ const id="o"+Date.now().toString(36);
+ S.offers.push({id,title:t,mentor:me,cat:f.cat,level:f.level,dur:f.dur,cost:f.cost,ratings:[],slots:f.slots.map((s,i)=>({id:`${id}s${i}`,t:s}))});
+ save();return good(`Offer “${t}” created with ${f.slots.length} slot${f.slots.length>1?"s":""}.`);
+}
+/* ---------- UI helpers ---------- */
+function toast(m,ok){const t=document.createElement("div");t.className="toast "+(ok?"ok":"er");t.textContent=m;$("#toasts").append(t);setTimeout(()=>t.remove(),ok?4000:6500)}
+const say=r=>{toast(r.msg,r.ok);return r};
+const modal=h=>{$("#modal").innerHTML=`<div class="ov"><div class="dlg" role="dialog" aria-modal="true">${h}<div class="actions"><button class="ghost" data-a="close">Close</button></div></div></div>`};
+const closeM=()=>{$("#modal").innerHTML=""};
+const opts=(l,s)=>l.map(v=>`<option ${v===s?"selected":""}>${v}</option>`).join("");
+/* ---------- views ---------- */
+function render(){
+ const me=S.me,V={market,wallet,sessions,mentor};
+ $("#app").innerHTML=`<header><div class="brand">SkillSwap<small>Teach one hour. Learn one hour.</small></div>
+ <div class="roll">Roll No: <b>${esc(S.roll||"not set")}</b> <button class="ghost" data-a="roll">Edit</button></div>
+ <label>Acting as member<select id="mem">${MEM.map(m=>`<option value="${m[0]}" ${m[0]===me?"selected":""}>${m[1]}</option>`).join("")}</select></label>
+ <span class="chip">Balance: ${bal(me)} cr</span><button class="ghost" data-a="reset">Reset demo</button></header>
+ <nav>${[["market","Marketplace"],["wallet","Wallet"],["sessions","My Sessions"],["mentor","Mentor Desk"]].map(v=>`<button data-a="nav" data-v="${v[0]}" class="${ui.view===v[0]?"on":""}">${v[1]}</button>`).join("")}</nav>
+ <main>${V[ui.view]()}</main>`;
+ if(ui.view==="market")drawGrid();if(ui.view==="mentor")drawChips();
+}
+function market(){return`<h1>Skill Marketplace</h1><p class="mu">Learn with credits, earn credits by teaching. Every member starts with ${START} credits.</p>
+<div class="filters"><label>Search title or mentor<input id="q" type="search" placeholder="e.g. Python or Priya" value="${esc(ui.q)}"></label>
+<label>Category<select id="cat">${opts(["All",...CATS],ui.cat)}</select></label><label>Level<select id="lvl">${opts(["All",...LEVELS],ui.lvl)}</select></label>
+<label>Sort by<select id="sort">${[["none","Default"],["cost-asc","Credit cost: low to high"],["cost-desc","Credit cost: high to low"],["rate-desc","Rating: high to low"],["rate-asc","Rating: low to high"]].map(o=>`<option value="${o[0]}" ${o[0]===ui.sort?"selected":""}>${o[1]}</option>`).join("")}</select></label></div>
+<p id="cnt" class="mu"></p><div id="grid" class="grid"></div>`}
+function drawGrid(){
+ const q=ui.q.trim().toLowerCase();
+ const a=S.offers.filter(o=>(!q||o.title.toLowerCase().includes(q)||nm(o.mentor).toLowerCase().includes(q))&&(ui.cat==="All"||o.cat===ui.cat)&&(ui.lvl==="All"||o.level===ui.lvl));
+ const f={"cost-asc":(x,y)=>x.cost-y.cost,"cost-desc":(x,y)=>y.cost-x.cost,"rate-desc":(x,y)=>avg(y)-avg(x),"rate-asc":(x,y)=>avg(x)-avg(y)}[ui.sort];if(f)a.sort(f);
+ $("#cnt").textContent=`Showing ${a.length} of ${S.offers.length} offers`;
+ $("#grid").innerHTML=a.length?a.map(o=>{const n=openSlots(o).length;return`<article class="card"><div class="tags"><span class="tag">${o.cat}</span><span class="tag">${o.level}</span><span class="tag">${o.dur} min</span>${o.mentor===S.me?'<span class="tag">Your offer</span>':""}</div>
+ <h3>${esc(o.title)}</h3><p class="mu">by <b>${esc(nm(o.mentor))}</b></p><div class="row"><span class="cost">${o.cost} credit${o.cost>1?"s":""}</span><span>★ ${rt(o)}</span><span class="${n?"":"bad"}">${n?n+" open slot"+(n>1?"s":""):"Fully Booked"}</span></div>
+ <button class="btn" data-a="book" data-id="${o.id}" ${n?"":"disabled"}>${n?"Book a slot":"Fully Booked"}</button></article>`}).join(""):`<div class="empty">No offers match your search and filters.<br><br><button class="btn" data-a="clear">Clear filters</button></div>`;
+}
+function renderBook(){
+ const o=offer(bm),sl=o.slots.filter(s=>s.t>Date.now()).sort((a,b)=>a.t-b.t);
+ modal(`<h2>${esc(o.title)}</h2><p class="mu">${esc(nm(o.mentor))} · ${o.level} · ${o.dur} min</p><p>Cost: <b>${o.cost}</b> cr · Your balance: <b>${bal(S.me)}</b> cr</p>
+ <div class="slots">${sl.length?sl.map(s=>{const t=taken(s.id);return`<button class="slot ${t?"tk":""} ${pick===s.id?"sel":""}" data-a="pick" data-s="${s.id}">${fmt(s.t)}${t?" — Taken":""}</button>`}).join(""):'<p class="mu">No upcoming slots.</p>'}</div>
+ <div class="actions"><button class="btn" data-a="confirm">Confirm booking</button></div>`);
+}
+function sessions(){
+ const a=S.bookings.filter(b=>b.learner===S.me).sort((x,y)=>x.t-y.t);
+ return`<h1>My Sessions</h1><p class="mu">Sessions you booked as a learner.</p><div class="list">${a.length?a.map(b=>{
+  const rf=S.ledger.find(l=>l.type==="refund"&&l.bk===b.id);
+  return`<article class="card"><div class="row"><b>${b.id}</b><span class="st ${b.status}">${b.status}</span></div><h3>${esc(b.title)}</h3>
+  <p class="mu">Mentor: ${esc(nm(b.mentor))} · ${fmt(b.t)} · ${b.dur} min · ${b.cost} cr${rf?` · Refunded ${rf.amt} cr`:""}</p>
+  <div class="actions">${b.status!=="Cancelled"?`<button class="btn ${b.status==="Booked"?"warn":"dim"}" data-a="cancel" data-id="${b.id}">Cancel session</button>`:""}</div>
+  ${b.status==="Completed"?`<div>${b.rating?`Your rating: <b>${b.rating}★</b>`:"Rate this session:"} ${[1,2,3,4,5].map(n=>`<button class="star" data-a="rate" data-id="${b.id}" data-n="${n}" aria-label="Rate ${n} out of 5">${n}★</button>`).join("")}</div>`:""}</article>`}).join(""):'<div class="empty">No sessions yet. Visit the Marketplace to book your first one.</div>'}</div>`}
+function wallet(){
+ const me=S.me,e=S.ledger.filter(l=>l.m===me).sort((a,b)=>a.ts-b.ts);let r=START;
+ const rows=e.map(l=>({...l,run:r+=l.amt})).reverse(),sum=e.reduce((a,l)=>a+l.amt,0);
+ return`<h1>Credit Wallet</h1><div class="card"><span class="mu">Current balance</span><div class="bal">${bal(me)} credits</div><p class="mu">Reconciliation: ${START} starting + (${sum>=0?"+":""}${sum}) ledger = <b>${START+sum}</b> ✓</p></div>
+ <h2>Ledger</h2><div class="card scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Session</th><th>Amount</th><th>Balance</th></tr></thead><tbody>
+ ${rows.map(l=>`<tr><td>${fmt(l.ts)}</td><td>${l.type}</td><td>${esc(l.desc)} (${l.bk})</td><td class="${l.amt>=0?"pos":"neg"}">${l.amt>0?"+":""}${l.amt}</td><td>${l.run}</td></tr>`).join("")}
+ <tr><td colspan="3">Starting credits (new member)</td><td class="pos">+${START}</td><td>${START}</td></tr></tbody></table></div>
+ ${e.length?"":'<p class="mu">No transactions yet. Book or teach a session to see entries here.</p>'}`}
+function mentor(){
+ const me=S.me,mine=S.offers.filter(o=>o.mentor===me),bs=S.bookings.filter(b=>b.mentor===me).sort((a,b)=>a.t-b.t);
+ return`<h1>Mentor Desk</h1><div class="card"><h2>Create an offer</h2><div class="form">
+ <label>Title<input id="f-t" maxlength="60" placeholder="e.g. Intro to SQL"></label><label>Category<select id="f-c">${opts(CATS)}</select></label>
+ <label>Level<select id="f-l">${opts(LEVELS)}</select></label><label>Duration<select id="f-d"><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
+ <label>Credit cost (1–5)<input id="f-p" type="number" min="1" max="5" step="1"></label><label>Add a time slot<input id="f-s" type="datetime-local"></label></div>
+ <div class="actions"><button class="ghost" data-a="addslot">Add slot</button></div><div id="chips" class="chips"></div>
+ <div class="actions"><button class="btn" data-a="create">Create offer</button></div></div>
+ <h2>My offers</h2><div class="list">${mine.length?mine.map(o=>`<div class="card"><b>${esc(o.title)}</b><span class="mu">${o.cat} · ${o.level} · ${o.dur} min · ${o.cost} cr · ★ ${rt(o)} · ${openSlots(o).length} open slot(s)</span></div>`).join(""):'<div class="empty">You have not created any offers yet.</div>'}</div>
+ <h2>Bookings on my offers</h2><div class="list">${bs.length?bs.map(b=>`<div class="card"><div class="row"><b>${b.id} · ${esc(b.title)}</b><span class="st ${b.status}">${b.status}</span></div>
+ <span class="mu">Learner: ${esc(nm(b.learner))} · ${fmt(b.t)} · ${b.cost} cr</span>${b.status!=="Completed"?`<div class="actions"><button class="btn ${b.status==="Booked"?"":"dim"}" data-a="complete" data-id="${b.id}">Mark completed</button></div>`:""}</div>`).join(""):'<div class="empty">No bookings on your offers yet.</div>'}</div>`}
+function drawChips(){$("#chips").innerHTML=draft.length?draft.map((t,i)=>`<button data-a="rm" data-i="${i}" aria-label="Remove slot">${fmt(t)} ✕</button>`).join(""):'<span class="mu">No slots added yet.</span>'}
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-a]");if(!el){if(e.target.classList.contains("ov"))closeM();return}
+ const a=el.dataset.a,d=el.dataset,me=S.me;
+ if(a==="close")closeM();
+ else if(a==="nav"){ui.view=d.v;render();scrollTo(0,0)}
+ else if(a==="clear"){ui={...ui,q:"",cat:"All",lvl:"All",sort:"none"};render()}
+ else if(a==="book"){const o=offer(d.id);if(o.mentor===me)return toast("You can’t book your own offer.");bm=d.id;pick=null;renderBook()}
+ else if(a==="pick"){pick=d.s;renderBook()}
+ else if(a==="confirm"){if(!pick)return toast("Please choose a time slot first.");const r=book(bm,pick,me);
+  if(!r.ok){toast(r.msg);renderBook();return}
+  render();toast(r.msg,1);modal(`<h2>Booking confirmed ✓</h2><p>Booking ID</p><div class="big"><b>${r.b.id}</b></div><p>${esc(r.b.title)} · ${fmt(r.b.t)}</p><p>${r.b.cost} credits deducted. New balance: <b>${bal(me)}</b> cr.</p><button class="btn" data-a="goto">View My Sessions</button>`)}
+ else if(a==="goto"){closeM();ui.view="sessions";render()}
+ else if(a==="cancel"){const b=bk(d.id);if(!b||b.status!=="Booked"){say(cancel(d.id,me));return}
+  const dt=b.t-Date.now(),full=dt>=2*H,ref=full?b.cost:Math.floor(b.cost/2);
+  modal(`<h2>Cancel ${b.id}?</h2><p>${esc(b.title)} · ${fmt(b.t)}</p><p>${dt<0?"This session has already started.":`Starts in ${Math.floor(dt/H)}h ${Math.floor(dt%H/6e4)}m.`}</p><p><b>${full?"Full refund":"50% refund (rounded down)"}: ${ref} of ${b.cost} credits.</b></p><div class="actions"><button class="btn warn" data-a="cancelok" data-id="${b.id}">Confirm cancellation</button></div>`)}
+ else if(a==="cancelok"){closeM();say(cancel(d.id,me));render()}
+ else if(a==="complete"){say(complete(d.id,me));render()}
+ else if(a==="rate"){say(rate(d.id,me,+d.n));render()}
+ else if(a==="addslot"){const v=$("#f-s").value;if(!v)return toast("Pick a date and time for the slot first.");const t=new Date(v).getTime();
+  if(isNaN(t)||t<=Date.now())return toast("A slot must be in the future.");if(draft.includes(t))return toast("That slot is already added.");
+  draft.push(t);draft.sort((x,y)=>x-y);$("#f-s").value="";drawChips()}
+ else if(a==="rm"){draft.splice(+d.i,1);drawChips()}
+ else if(a==="create"){const p=$("#f-p").value.trim(),r=say(createOffer(me,{title:$("#f-t").value,cat:$("#f-c").value,level:$("#f-l").value,dur:+$("#f-d").value,cost:p===""?NaN:Number(p),slots:[...draft]}));if(r.ok){draft=[];render()}}
+ else if(a==="roll"){rollModal()}
+ else if(a==="rollsave"){const v=$("#roll-in").value.trim();if(!v||v.length>30)return toast("Enter your roll number (up to 30 characters).");S.roll=v;save();closeM();render();toast("Roll number saved.",1)}
+ else if(a==="reset"){modal(`<h2>Reset demo?</h2><p>All bookings, offers, ratings and balances return to the starting data.</p><button class="btn warn" data-a="resetok">Yes, reset</button>`)}
+ else if(a==="resetok"){S=seed(S.roll);save();closeM();draft=[];render();toast("Demo data restored.",1)}
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){ui.q=e.target.value;drawGrid()}});
+document.addEventListener("change",e=>{const i=e.target.id,v=e.target.value;
+ if(i==="mem"){S.me=v;save();draft=[];render()}
+ else if(i==="cat"||i==="lvl"||i==="sort"){ui[i]=v;drawGrid()}});
+function rollModal(){modal(`<h2>Your roll number</h2><p class="mu">It is shown in the header of every page.</p><label>Roll number<input id="roll-in" maxlength="30" value="${esc(S.roll)}"></label><button class="btn" data-a="rollsave">Save</button>`)}
+S=load();save();render();if(!S.roll)rollModal();
+</script></body></html>
